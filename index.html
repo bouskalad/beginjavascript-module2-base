@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Speed Rush — Car Racing Game</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- Main game canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- ═══════════════════════════════════════
+         START SCREEN
+    ═══════════════════════════════════════ -->
+    <div id="startScreen" class="screen active">
+      <div class="screen-content">
+        <div class="logo-wrap">
+          <h1 class="game-title">SPEED<span class="accent">RUSH</span></h1>
+          <p class="subtitle">Survive the endless highway</p>
+        </div>
+
+        <!-- Car Selection -->
+        <div class="car-select-section">
+          <h3 class="section-label">CHOOSE YOUR CAR</h3>
+          <div class="car-options" id="carOptions">
+            <!-- Car option 0: HAWK -->
+            <div class="car-option selected" data-car="0">
+              <canvas class="car-preview" width="60" height="100" data-car-index="0"></canvas>
+              <span class="car-name">HAWK</span>
+              <div class="car-stats">
+                <div class="stat"><span>SPD</span><div class="bar"><div class="fill" style="width:60%"></div></div></div>
+                <div class="stat"><span>HDL</span><div class="bar"><div class="fill" style="width:80%"></div></div></div>
+                <div class="stat"><span>NIT</span><div class="bar"><div class="fill" style="width:70%"></div></div></div>
+              </div>
+            </div>
+            <!-- Car option 1: VIPER -->
+            <div class="car-option" data-car="1">
+              <canvas class="car-preview" width="60" height="100" data-car-index="1"></canvas>
+              <span class="car-name">VIPER</span>
+              <div class="car-stats">
+                <div class="stat"><span>SPD</span><div class="bar"><div class="fill" style="width:90%"></div></div></div>
+                <div class="stat"><span>HDL</span><div class="bar"><div class="fill" style="width:50%"></div></div></div>
+                <div class="stat"><span>NIT</span><div class="bar"><div class="fill" style="width:55%"></div></div></div>
+              </div>
+            </div>
+            <!-- Car option 2: TITAN -->
+            <div class="car-option" data-car="2">
+              <canvas class="car-preview" width="60" height="100" data-car-index="2"></canvas>
+              <span class="car-name">TITAN</span>
+              <div class="car-stats">
+                <div class="stat"><span>SPD</span><div class="bar"><div class="fill" style="width:40%"></div></div></div>
+                <div class="stat"><span>HDL</span><div class="bar"><div class="fill" style="width:90%"></div></div></div>
+                <div class="stat"><span>NIT</span><div class="bar"><div class="fill" style="width:95%"></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button id="playBtn" class="btn btn-primary">▶ PLAY</button>
+        <button id="leaderboardBtn" class="btn btn-secondary">🏆 LEADERBOARD</button>
+
+        <div class="controls-hint">
+          <p>↑↓←→ / WASD — Move &nbsp;|&nbsp; SPACE — Nitro Boost &nbsp;|&nbsp; P — Pause</p>
+          <p class="mobile-hint">Touch controls available on mobile</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         GAME HUD (visible during gameplay)
+    ═══════════════════════════════════════ -->
+    <div id="hud" class="screen">
+      <div class="hud-top">
+        <div class="hud-item">
+          <span class="hud-label">SCORE</span>
+          <span id="hudScore" class="hud-value">0</span>
+        </div>
+        <div class="hud-item center">
+          <span class="hud-label">SPEED</span>
+          <span id="hudSpeed" class="hud-value">0 <small>km/h</small></span>
+        </div>
+        <div class="hud-item right">
+          <span class="hud-label">BEST</span>
+          <span id="hudHighScore" class="hud-value">0</span>
+        </div>
+      </div>
+
+      <div class="nitro-container">
+        <span class="hud-label nitro-label">⚡ NITRO</span>
+        <div class="nitro-bar-bg">
+          <div id="nitroBar" class="nitro-bar" style="width:100%"></div>
+        </div>
+      </div>
+
+      <button id="pauseBtn" class="pause-btn" title="Pause (P)">⏸</button>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         PAUSE SCREEN
+    ═══════════════════════════════════════ -->
+    <div id="pauseScreen" class="screen overlay hidden">
+      <div class="screen-content glass">
+        <h2 class="overlay-title">PAUSED</h2>
+        <button id="resumeBtn" class="btn btn-primary">▶ RESUME</button>
+        <button id="quitBtn" class="btn btn-secondary">✕ QUIT TO MENU</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         GAME OVER SCREEN
+    ═══════════════════════════════════════ -->
+    <div id="gameOverScreen" class="screen overlay hidden">
+      <div class="screen-content glass">
+        <h2 class="overlay-title game-over-title">GAME OVER</h2>
+
+        <div class="score-display">
+          <div class="score-block">
+            <span class="score-label">YOUR SCORE</span>
+            <span id="finalScore" class="score-value">0</span>
+          </div>
+          <div class="score-block">
+            <span class="score-label">BEST</span>
+            <span id="bestScore" class="score-value">0</span>
+          </div>
+        </div>
+
+        <div id="newHighScore" class="new-record hidden">★ NEW HIGH SCORE! ★</div>
+
+        <div class="name-input-section">
+          <input
+            type="text"
+            id="playerName"
+            class="name-input"
+            placeholder="Enter your name"
+            maxlength="12"
+            autocomplete="off"
+          />
+        </div>
+
+        <button id="restartBtn" class="btn btn-primary">↺ PLAY AGAIN</button>
+        <button id="menuBtn" class="btn btn-secondary">⌂ MAIN MENU</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         LEADERBOARD SCREEN
+    ═══════════════════════════════════════ -->
+    <div id="leaderboardScreen" class="screen overlay hidden">
+      <div class="screen-content glass">
+        <h2 class="overlay-title">🏆 LEADERBOARD</h2>
+        <div id="leaderboardList" class="leaderboard-list">
+          <p class="empty-msg">No scores yet. Start racing!</p>
+        </div>
+        <button id="clearScoresBtn" class="btn btn-danger">✕ CLEAR ALL</button>
+        <button id="leaderboardBackBtn" class="btn btn-secondary">← BACK</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         MOBILE TOUCH CONTROLS
+    ═══════════════════════════════════════ -->
+    <div id="touchControls" class="touch-controls hidden">
+      <button class="touch-btn up-btn"    data-action="up">▲</button>
+      <button class="touch-btn left-btn"  data-action="left">◄</button>
+      <button class="touch-btn nitro-btn" data-action="nitro">⚡</button>
+      <button class="touch-btn right-btn" data-action="right">►</button>
+      <button class="touch-btn down-btn"  data-action="down">▼</button>
+    </div>
+
+  </div><!-- #app -->
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
